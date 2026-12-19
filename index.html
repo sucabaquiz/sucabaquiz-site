@@ -3,25 +3,83 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SucabaQuiz · Trivia quizzes on YouTube</title>
 <meta name="description" content="SucabaQuiz makes trivia quizzes on YouTube: general knowledge, history, geography, countries and more. Free score cards for every quiz.">
+<meta name="theme-color" content="#0d0b1a">
 <link rel="icon" href="/assets/logo.png">
 <style>
-*{box-sizing:border-box;margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#3a2412;background:linear-gradient(160deg,#FFF6E3,#F3E6CC);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
-.card{background:#fff;max-width:440px;width:100%;border-radius:26px;box-shadow:0 14px 40px rgba(90,52,24,.18);padding:36px 28px 28px;text-align:center}
-.logo{width:120px;height:120px;object-fit:contain}
-h1{font-size:34px;margin:14px 0 6px;letter-spacing:.3px}
-.tag{font-size:17px;line-height:1.45;color:#6b4a2e;margin-bottom:24px}
-.btn{display:block;text-decoration:none;font-weight:700;font-size:18px;padding:16px;border-radius:16px;margin-top:12px}
-.yt{background:#E8462A;color:#fff}
-.sub{background:#F3E6CC;color:#5A3418}
-.note{font-size:13px;color:#8a6a4e;margin-top:24px;line-height:1.5}
-.miss{background:#FFF1D6;border-radius:12px;padding:10px;font-size:15px;margin-bottom:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0d0b1a;color:#f4f1ff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+/* animated glow blobs */
+.glow{position:fixed;inset:-20%;z-index:0;filter:blur(80px);opacity:.55;pointer-events:none}
+.glow i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;animation:drift 22s ease-in-out infinite alternate}
+.glow i:nth-child(1){background:#ff7a1a;left:-5%;top:0}
+.glow i:nth-child(2){background:#7b3cff;right:-8%;top:20%;animation-duration:27s;animation-delay:-6s}
+.glow i:nth-child(3){background:#12c2a6;left:25%;bottom:-15%;animation-duration:31s;animation-delay:-12s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.15)}100%{transform:translate(-6vmax,10vmax) scale(.9)}}
+/* abacus rods */
+.rods{position:fixed;inset:0;z-index:1;pointer-events:none;display:flex;flex-direction:column;justify-content:space-around;padding:6vh 0;opacity:.5}
+.rod{position:relative;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18) 15%,rgba(255,255,255,.18) 85%,transparent)}
+.bead{position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;
+ background:radial-gradient(circle at 32% 30%,#fff 0 8%,var(--c) 38%,color-mix(in srgb,var(--c) 55%,#000) 100%);
+ box-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent);animation:slide var(--d) cubic-bezier(.6,0,.3,1) infinite alternate;animation-delay:var(--dl)}
+@keyframes slide{0%,15%{left:var(--a)}85%,100%{left:var(--b)}}
+/* content */
+main{position:relative;z-index:2;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 22px 36px}
+.logo{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 10px 30px rgba(255,140,40,.45));animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(-2deg)}}
+.kicker{margin-top:26px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#bdb4e8}
+h1{margin-top:12px;font-size:clamp(40px,9vw,84px);line-height:1.02;font-weight:850;letter-spacing:-.02em}
+h1 .g{background:linear-gradient(90deg,#ffb020,#ff6a3d,#ff3d8b,#9b6bff,#38d9c0,#ffb020);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.topic{margin-top:22px;font-size:clamp(18px,4.4vw,24px);color:#d9d3f5;height:1.5em;overflow:hidden}
+.topic span{display:inline-block;color:#fff;font-weight:700;border-bottom:3px solid #ff8a2a;animation:pop .5s ease}
+@keyframes pop{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
+.btns{margin-top:36px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%;max-width:520px}
+.btn{flex:1 1 220px;display:flex;align-items:center;justify-content:center;gap:10px;padding:17px 22px;border-radius:999px;font-weight:750;font-size:17px;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-3px)}
+.yt{background:linear-gradient(135deg,#ff4d2e,#ff2d6f);color:#fff;box-shadow:0 12px 34px rgba(255,60,80,.45)}
+.yt:hover{box-shadow:0 16px 44px rgba(255,60,80,.6)}
+.sub{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sub:hover{background:rgba(255,255,255,.15)}
+.glass{margin-top:44px;max-width:520px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:18px 22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;gap:14px;align-items:center;text-align:left}
+.glass b{color:#fff}
+.glass p{font-size:14.5px;line-height:1.5;color:#cfc8ef}
+.qr{flex:none;width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#ffb020,#ff6a3d);display:grid;place-items:center;font-size:24px}
+.miss{margin-bottom:26px;padding:10px 18px;border-radius:999px;background:rgba(255,138,42,.16);border:1px solid rgba(255,138,42,.45);font-size:14.5px;color:#ffd3a8}
+footer{margin-top:34px;font-size:12.5px;color:#8f86b8}
+.in{opacity:0;transform:translateY(18px);animation:in .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.in{opacity:1;transform:none}}
 </style></head><body>
-<div class="card">
-<img class="logo" src="/assets/logo.png" alt="SucabaQuiz logo">
-<h1>SucabaQuiz</h1>
-<p class="tag">Trivia quizzes for curious minds: general knowledge, history, geography, countries and more. New quiz every Tuesday and Friday.</p>
-<a class="btn yt" href="https://www.youtube.com/@SucabaQuiz">▶ Watch on YouTube</a>
-<a class="btn sub" href="https://www.youtube.com/@SucabaQuiz?sub_confirmation=1">🔔 Subscribe</a>
-<p class="note">Playing along? Scan the QR code in the video to open that quiz's free score card. No sign-up, no ads, nothing is collected: your score stays on your phone.</p>
-</div></body></html>
+<div class="glow"><i></i><i></i><i></i></div>
+<div class="rods" id="rods"></div>
+<main>
+<img class="logo in" src="/assets/logo.png" alt="SucabaQuiz logo">
+<div class="kicker in" style="animation-delay:.15s">Trivia on YouTube</div>
+<h1 class="in" style="animation-delay:.3s">How much do<br><span class="g">you really know?</span></h1>
+<div class="topic in" style="animation-delay:.45s">Quizzes about <span id="topic">general knowledge</span></div>
+<div class="btns in" style="animation-delay:.6s">
+ <a class="btn yt" href="https://www.youtube.com/@SucabaQuiz">&#9654;&ensp;Watch the quizzes</a>
+ <a class="btn sub" href="https://www.youtube.com/@SucabaQuiz?sub_confirmation=1">&#128276;&ensp;Subscribe</a>
+</div>
+<div class="glass in" style="animation-delay:.8s"><div class="qr">&#128241;</div>
+ <p><b>Playing along?</b> Scan the QR code in the video to open a free score card for that quiz. No sign-up, no ads, nothing collected. Your score stays on your phone.</p></div>
+<footer class="in" style="animation-delay:1s">New quizzes every Tuesday and Friday &middot; &copy; SucabaQuiz</footer>
+</main>
+<script>
+(function(){
+ var t=["general knowledge","history","geography","countries","true or false","science","the 1950s"],i=0,el=document.getElementById("topic");
+ setInterval(function(){i=(i+1)%t.length;var s=document.createElement("span");s.id="topic";s.textContent=t[i];el.replaceWith(s);el=s;},2200);
+ var cols=["#2ed3b7","#ff7a1a","#ff3d8b","#3d8bff","#9b5cff","#ff3b3b","#ffc21a"],r=document.getElementById("rods");
+ var n=window.innerHeight>window.innerWidth?9:7;
+ for(var k=0;k<n;k++){var rod=document.createElement("div");rod.className="rod";
+  var m=2+Math.floor(Math.random()*3);
+  for(var j=0;j<m;j++){var b=document.createElement("i");b.className="bead";
+   var a=4+j*4+Math.random()*3, z=60+j*4+Math.random()*25;
+   if(Math.random()<.5){var x=a;a=z;z=x;}
+   b.style.cssText="--c:"+cols[(k+j)%cols.length]+";--a:"+a+"%;--b:"+z+"%;--d:"+(5+Math.random()*5).toFixed(1)+"s;--dl:-"+(Math.random()*6).toFixed(1)+"s";
+   rod.appendChild(b);}
+  r.appendChild(rod);}
+})();
+</script>
+</body></html>
