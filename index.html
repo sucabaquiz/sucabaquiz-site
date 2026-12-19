@@ -21,7 +21,7 @@ body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-ser
 .glow i:nth-child(3){background:var(--teal);left:22%;bottom:-18%;animation-duration:33s;animation-delay:-13s}
 .glow i:nth-child(4){background:var(--magenta);right:15%;bottom:-25%;width:30vmax;height:30vmax;animation-duration:26s;animation-delay:-3s}
 @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.15)}100%{transform:translate(-6vmax,10vmax) scale(.9)}}
-#abacus{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.6}
+#abacus{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:1}
 main{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:52px 20px 34px;max-width:1100px;margin:0 auto}
 .logo{width:150px;height:auto;filter:drop-shadow(0 12px 32px rgba(255,140,40,.45));animation:float 5s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-10px) rotate(-2deg)}}
@@ -101,15 +101,15 @@ footer{margin-top:34px;font-size:13px;color:#958cbd}
  function sprite(c){ // pre-rendered glossy bead
   var k=c+R; if(sprites[k])return sprites[k];
   var s=Math.ceil(R*2.6*DPR),o=document.createElement("canvas");o.width=o.height=s;var g=o.getContext("2d"),m=s/2,r=R*DPR;
-  g.shadowColor=c;g.shadowBlur=r*.9;
+  g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=r*.35;g.shadowOffsetY=r*.18;
   var gr=g.createRadialGradient(m-r*.35,m-r*.4,r*.08,m,m,r);
-  gr.addColorStop(0,"#fff");gr.addColorStop(.18,shade(c,.35));gr.addColorStop(.6,c);gr.addColorStop(1,shade(c,-.45));
+  gr.addColorStop(0,shade(c,.85));gr.addColorStop(.3,shade(c,.18));gr.addColorStop(.72,c);gr.addColorStop(1,shade(c,-.38));
   g.fillStyle=gr;g.beginPath();g.ellipse(m,m,r,r*.86,0,0,6.283);g.fill();
-  g.shadowBlur=0;g.fillStyle="rgba(255,255,255,.55)";g.beginPath();g.ellipse(m-r*.32,m-r*.38,r*.28,r*.16,-.5,0,6.283);g.fill();
+  g.shadowBlur=0;g.fillStyle="rgba(255,255,255,.85)";g.beginPath();g.ellipse(m-r*.34,m-r*.36,r*.22,r*.13,-.6,0,6.283);g.fill();g.fillStyle="rgba(255,255,255,.18)";g.beginPath();g.ellipse(m+r*.25,m+r*.45,r*.35,r*.12,0,0,6.283);g.fill();
   return sprites[k]=o}
  function build(){
   DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
-  R=Math.max(10,Math.min(16,W/64));sprites={};rods=[];
+  R=Math.max(11,Math.min(20,W/62));sprites={};rods=[];
   var n=H>W?10:7,gap=H/(n+1);
   for(var k=0;k<n;k++){var y=gap*(k+1),m=3+((Math.random()*3)|0),bs=[];
    for(var j=0;j<m;j++)bs.push({x:R+j*2*R,v:0,c:COLS[(k*3+j)%COLS.length],sq:0});
@@ -137,7 +137,7 @@ footer{margin-top:34px;font-size:13px;color:#958cbd}
  function draw(){
   cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
   rods.forEach(function(rod){
-   var g=cx.createLinearGradient(0,0,W,0);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.1,"rgba(255,255,255,.17)");g.addColorStop(.9,"rgba(255,255,255,.17)");g.addColorStop(1,"rgba(255,255,255,0)");
+   var g=cx.createLinearGradient(0,0,W,0);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.1,"rgba(255,255,255,.28)");g.addColorStop(.9,"rgba(255,255,255,.28)");g.addColorStop(1,"rgba(255,255,255,0)");
    cx.fillStyle=g;cx.fillRect(0,rod.y-1.5,W,3);
    rod.b.forEach(function(b){var s=sprite(b.c),w=s.width/DPR,sx=1-b.sq,sy=1+b.sq*.6;
     cx.save();cx.translate(b.x,rod.y);cx.scale(sx,sy);cx.drawImage(s,-w/2,-w/2,w,w);cx.restore();});
