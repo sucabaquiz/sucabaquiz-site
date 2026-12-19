@@ -69,6 +69,7 @@ footer a{color:#777}
 .qnum{font-size:15px;font-weight:800;letter-spacing:.5px;color:var(--accent);text-transform:uppercase}
 .qbig{font-size:46px;font-weight:900;line-height:1.05;margin:2px 0 14px;color:var(--main)}
 .qbig small{font-size:20px;color:#888;font-weight:700}
+.ask{font-size:20px;font-weight:800;margin:0 0 10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .big{border:none;border-radius:18px;min-height:96px;font-size:22px;font-weight:900;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .big span{font-size:34px;line-height:1}
@@ -97,12 +98,13 @@ footer a{color:#777}
 <main>
   <!-- SOLO -->
   <section class="card solo" id="solo">
-    <p class="lead">Watch the quiz. Tap after each answer.</p>
+    <p class="lead">Play along with the video. When the answer is shown, tap here.</p>
     <div class="qnum" id="sqlabel">Question</div>
     <div class="qbig" id="sqnum">1 <small>of 25</small></div>
+    <div class="ask">Did you get it right?</div>
     <div class="two">
-      <button class="big yes" id="yes"><span>✓</span>Got it</button>
-      <button class="big nope" id="no"><span>✗</span>Missed</button>
+      <button class="big yes" id="yes"><span>✓</span>Yes, right</button>
+      <button class="big nope" id="no"><span>✗</span>No, wrong</button>
     </div>
     <div class="scoreline" id="sscore">Score: 0</div>
     <div class="need" id="sneed"></div>
