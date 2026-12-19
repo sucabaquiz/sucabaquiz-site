@@ -63,6 +63,27 @@ tr.round td{padding-top:10px;font-size:13px;font-weight:800;text-transform:upper
 .hidden{display:none!important}
 footer{text-align:center;font-size:13px;color:#777;padding:6px 0 16px}
 footer a{color:#777}
+
+.solo{text-align:center}
+.lead{font-size:18px;font-weight:700;margin:2px 0 14px;color:var(--main)}
+.qnum{font-size:15px;font-weight:800;letter-spacing:.5px;color:var(--accent);text-transform:uppercase}
+.qbig{font-size:46px;font-weight:900;line-height:1.05;margin:2px 0 14px;color:var(--main)}
+.qbig small{font-size:20px;color:#888;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{border:none;border-radius:18px;min-height:96px;font-size:22px;font-weight:900;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.big span{font-size:34px;line-height:1}
+.big.yes{background:#17A34A}.big.nope{background:#9CA3AF}
+.big:active{transform:scale(.97)}
+.scoreline{font-size:20px;font-weight:800;margin:16px 0 4px}
+.need{font-size:15px;color:#555;min-height:20px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 4px}
+.d{width:30px;height:30px;border-radius:50%;border:2px solid #d6d6d6;background:#fff;font-size:12px;font-weight:800;color:#777;cursor:pointer;padding:0}
+.d.y{background:#17A34A;border-color:#17A34A;color:#fff}.d.n{background:#9CA3AF;border-color:#9CA3AF;color:#fff}
+.d.cur{outline:3px solid var(--accent);outline-offset:1px}
+.linkbtn{background:none;border:none;color:var(--main);font-size:16px;font-weight:700;text-decoration:underline;padding:12px;cursor:pointer;min-height:44px}
+.famhint{background:#FFF7E6;border-radius:12px;padding:10px 12px;font-size:15px;margin:0 0 10px;color:#5a4a30}
+.bigscore{font-size:52px;font-weight:900;color:var(--main);line-height:1}
+.passbig{display:inline-block;margin:10px 0 4px;font-size:18px;font-weight:900;padding:6px 16px;border-radius:999px;color:#fff}
 </style>
 </head>
 <body>
@@ -74,22 +95,40 @@ footer a{color:#777}
 </header>
 
 <main>
-  <section class="card" id="setup">
+  <!-- SOLO -->
+  <section class="card solo" id="solo">
+    <p class="lead">Watch the quiz. Tap after each answer.</p>
+    <div class="qnum" id="sqlabel">Question</div>
+    <div class="qbig" id="sqnum">1 <small>of 25</small></div>
+    <div class="two">
+      <button class="big yes" id="yes"><span>✓</span>Got it</button>
+      <button class="big nope" id="no"><span>✗</span>Missed</button>
+    </div>
+    <div class="scoreline" id="sscore">Score: 0</div>
+    <div class="need" id="sneed"></div>
+    <div class="dots" id="dots" aria-label="Your answers. Tap a number to change it."></div>
+    <button class="linkbtn" id="sfinish">Finish and see my result</button>
+    <hr style="border:none;border-top:1px solid #eee;margin:8px 0">
+    <button class="btn add" id="tofam">👨‍👩‍👧 Playing with family? Add players</button>
+  </section>
+
+  <!-- FAMILY -->
+  <section class="card hidden" id="setup">
     <h2>Who's playing?</h2>
+    <p class="famhint">One phone for everyone. Type each name. After every answer, tap the box of everyone who got it right.</p>
     <div class="players" id="players"></div>
     <button class="btn add" id="addp">+ Add player</button>
-    <p class="hint">Play along with the video. After each answer, tap the box for everyone who got it right.</p>
+    <button class="linkbtn" id="tosolo">Just me? Back to single player</button>
   </section>
-
-  <section class="card" id="sheet">
+  <section class="card hidden" id="sheet">
     <table><thead><tr id="headrow"></tr></thead><tbody id="rows"></tbody></table>
-    <div class="endbtns">
-      <button class="btn red" id="finish">See the results</button>
-    </div>
+    <div class="endbtns"><button class="btn red" id="finish">See the results</button></div>
   </section>
 
+  <!-- RESULT -->
   <section class="card result hidden" id="result">
-    <div class="trophy">🏆</div>
+    <div class="trophy" id="trophy">🏆</div>
+    <div id="soloRes" class="hidden"><div class="bigscore" id="rscore"></div><div class="passbig" id="rpass"></div></div>
     <div class="winner" id="winner"></div>
     <div id="ranking"></div>
     <div class="endbtns">
@@ -102,106 +141,132 @@ footer a{color:#777}
   <footer>Free, no sign-up. Scores stay on this phone. · <a href="https://www.youtube.com/@SucabaQuiz" target="_blank" rel="noopener">youtube.com/@SucabaQuiz</a></footer>
 </main>
 
-<div class="totals" id="totals"><div class="tin"><div class="scores" id="scores"></div></div></div>
+<div class="totals hidden" id="totals"><div class="tin"><div class="scores" id="scores"></div></div></div>
 
 <script>
 (function(){
   var Q = window.SQ_QUIZZES || {};
   var key = (new URLSearchParams(location.search).get("q") || location.pathname.replace(/^\/+|\/+$/g,"").split("/").pop() || "").toLowerCase().replace(/\.html$/,"");
   if(!Q[key]){ var ks=Object.keys(Q); key = ks[ks.length-1]; }
-  var quiz = Q[key];
+  var quiz = Q[key], N = quiz.questions, P = quiz.pass;
   var COLORS=["var(--p0)","var(--p1)","var(--p2)","var(--p3)","var(--p4)","var(--p5)"];
-  var MAX=6, store="sq-card-"+key;
+  var MAX=6, store="sq-card2-"+key;
   var $=function(id){return document.getElementById(id)};
-
   if(quiz.theme){ var r=document.documentElement.style;
-    if(quiz.theme.main) r.setProperty("--main",quiz.theme.main);
-    if(quiz.theme.accent) r.setProperty("--accent",quiz.theme.accent);
-    if(quiz.theme.soft) r.setProperty("--soft",quiz.theme.soft); }
+    ["main","accent","soft"].forEach(function(k){ if(quiz.theme[k]) r.setProperty("--"+k,quiz.theme[k]); }); }
   document.title = quiz.title+" · SucabaQuiz Score Card";
   $("title").textContent = quiz.title;
   $("subtitle").textContent = quiz.subtitle || "";
-  $("passpill").textContent = quiz.questions+" questions · "+quiz.pass+" to pass";
+  $("passpill").textContent = N+" questions · "+P+" to pass";
   $("nextq").href = quiz.next || "https://www.youtube.com/@SucabaQuiz/videos";
   $("subs").href = window.SQ_CHANNEL || "https://www.youtube.com/@SucabaQuiz?sub_confirmation=1";
 
-  var st;
-  try{ st = JSON.parse(localStorage.getItem(store)); }catch(e){}
-  if(!st || !st.players){ st={players:[{name:"",hits:[]}]}; }
+  var st; try{ st = JSON.parse(localStorage.getItem(store)); }catch(e){}
+  if(!st || !st.players) st={mode:"solo",view:"play",solo:[],cur:1,players:[{name:"",hits:[]},{name:"",hits:[]}]};
   function save(){ try{localStorage.setItem(store,JSON.stringify(st));}catch(e){} }
-  function nm(i){ return (st.players[i].name||"").trim() || ("Player "+(i+1)); }
-  function score(i){ return st.players[i].hits.filter(Boolean).length; }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
+  function buzz(){ if(navigator.vibrate) try{navigator.vibrate(15);}catch(e){} }
+  function roundAt(n){ var rs=quiz.rounds||[]; for(var k=rs.length-1;k>=0;k--) if(n>=rs[k][0]) return rs[k][1]; return null; }
+  function roundStart(n){ var rs=quiz.rounds||[]; for(var k=0;k<rs.length;k++) if(rs[k][0]===n) return rs[k][1]; return null; }
 
+  /* ---------- solo ---------- */
+  function sScore(){ var c=0; for(var n=1;n<=N;n++) if(st.solo[n]===true) c++; return c; }
+  function sAnswered(){ var c=0; for(var n=1;n<=N;n++) if(st.solo[n]===true||st.solo[n]===false) c++; return c; }
+  function drawSolo(){
+    var cur=Math.min(st.cur,N), lab=roundAt(cur);
+    $("sqlabel").textContent = "Question"+(lab?" · "+lab:"");
+    $("sqnum").innerHTML = cur+' <small>of '+N+'</small>';
+    var sc=sScore(), an=sAnswered(), left=N-an, need=P-sc;
+    $("sscore").textContent = "Score: "+sc+(an?" / "+an:"");
+    $("sneed").textContent = need<=0 ? "You've passed! Keep going." : (need>left ? "Pass mark is "+P+". Keep going for your best score!" : need+" more to pass");
+    var h=""; for(var n=1;n<=N;n++){ var v=st.solo[n];
+      h+='<button class="d'+(v===true?" y":v===false?" n":"")+(n===cur?" cur":"")+'" data-n="'+n+'" aria-label="Question '+n+'">'+n+'</button>'; }
+    $("dots").innerHTML=h;
+  }
+  function answer(ok){ buzz(); st.solo[Math.min(st.cur,N)]=ok;
+    if(st.cur>=N){ save(); showResult(); return; }
+    var nx=st.cur+1; while(nx<=N && (st.solo[nx]===true||st.solo[nx]===false)) nx++;
+    st.cur = nx<=N ? nx : st.cur+1>N?N:st.cur+1; save(); drawSolo(); }
+  $("yes").onclick=function(){answer(true)}; $("no").onclick=function(){answer(false)};
+  $("dots").onclick=function(e){ var n=e.target.getAttribute("data-n"); if(n){ st.cur=+n; save(); drawSolo(); } };
+  $("sfinish").onclick=function(){ showResult(); };
+
+  /* ---------- family ---------- */
+  function nm(i){ return (st.players[i].name||"").trim() || ("Player "+(i+1)); }
+  function fScore(i){ return st.players[i].hits.filter(Boolean).length; }
   function drawPlayers(){
     var box=$("players"); box.innerHTML="";
     st.players.forEach(function(p,i){
       var row=document.createElement("div"); row.className="prow";
       row.innerHTML='<span class="dot" style="background:'+COLORS[i]+'"></span>';
-      var inp=document.createElement("input"); inp.placeholder="Player "+(i+1); inp.value=p.name; inp.maxLength=16;
-      inp.setAttribute("autocomplete","off");
+      var inp=document.createElement("input"); inp.placeholder="Name "+(i+1); inp.value=p.name; inp.maxLength=16; inp.setAttribute("autocomplete","off");
       inp.oninput=function(){ p.name=inp.value; save(); drawHead(); drawTotals(); };
       row.appendChild(inp);
       if(st.players.length>1){ var x=document.createElement("button"); x.className="x"; x.textContent="×"; x.setAttribute("aria-label","Remove player");
-        x.onclick=function(){ st.players.splice(i,1); save(); drawAll(); }; row.appendChild(x); }
+        x.onclick=function(){ st.players.splice(i,1); save(); drawFamily(); }; row.appendChild(x); }
       box.appendChild(row);
     });
     $("addp").classList.toggle("hidden", st.players.length>=MAX);
   }
-  function drawHead(){
-    var h='<th></th>'; st.players.forEach(function(p,i){ h+='<th style="color:'+COLORS[i]+'">'+esc(nm(i))+'</th>'; });
-    $("headrow").innerHTML=h;
-  }
-  function roundAt(n){ var rs=quiz.rounds||[]; for(var k=0;k<rs.length;k++) if(rs[k][0]===n) return rs[k][1]; return null; }
+  function drawHead(){ var h='<th></th>'; st.players.forEach(function(p,i){ h+='<th style="color:'+COLORS[i]+'">'+esc(nm(i))+'</th>'; }); $("headrow").innerHTML=h; }
   function drawRows(){
     var tb=$("rows"); tb.innerHTML="";
-    for(var n=1;n<=quiz.questions;n++){
-      var lab=roundAt(n);
+    for(var n=1;n<=N;n++){
+      var lab=roundStart(n);
       if(lab){ var rr=document.createElement("tr"); rr.className="round"; rr.innerHTML='<td colspan="'+(st.players.length+1)+'">'+esc(lab)+'</td>'; tb.appendChild(rr); }
       var tr=document.createElement("tr"); tr.innerHTML='<td class="q">'+n+'</td>';
       st.players.forEach(function(p,i){
         var td=document.createElement("td"); td.className="c";
         var b=document.createElement("button"); b.className="tap"+(p.hits[n]?" on":""); b.textContent="✓";
-        b.setAttribute("aria-label",nm(i)+", question "+n);
-        if(p.hits[n]) b.style.background=COLORS[i];
+        b.setAttribute("aria-label",nm(i)+", question "+n); if(p.hits[n]) b.style.background=COLORS[i];
         (function(n,i,b){ b.onclick=function(){ var pl=st.players[i]; pl.hits[n]=!pl.hits[n];
-          b.classList.toggle("on",pl.hits[n]); b.style.background=pl.hits[n]?COLORS[i]:"";
-          if(navigator.vibrate) try{navigator.vibrate(15);}catch(e){}
-          save(); drawTotals(); }; })(n,i,b);
+          b.classList.toggle("on",pl.hits[n]); b.style.background=pl.hits[n]?COLORS[i]:""; buzz(); save(); drawTotals(); }; })(n,i,b);
         td.appendChild(b); tr.appendChild(td);
       });
       tb.appendChild(tr);
     }
   }
-  function drawTotals(){
-    var h=""; st.players.forEach(function(p,i){ h+='<div class="sc" style="background:'+COLORS[i]+'"><b>'+score(i)+'</b><span>'+esc(nm(i))+'</span></div>'; });
-    $("scores").innerHTML=h;
+  function drawTotals(){ var h=""; st.players.forEach(function(p,i){ h+='<div class="sc" style="background:'+COLORS[i]+'"><b>'+fScore(i)+'</b><span>'+esc(nm(i))+'</span></div>'; }); $("scores").innerHTML=h; }
+  function drawFamily(){ drawPlayers(); drawHead(); drawRows(); drawTotals(); }
+
+  /* ---------- views ---------- */
+  function show(){
+    var res = st.view==="result", fam = st.mode==="family";
+    $("solo").classList.toggle("hidden", res || fam);
+    $("setup").classList.toggle("hidden", res || !fam);
+    $("sheet").classList.toggle("hidden", res || !fam);
+    $("totals").classList.toggle("hidden", res || !fam);
+    $("result").classList.toggle("hidden", !res);
+    if(res) drawResult(); else if(fam) drawFamily(); else drawSolo();
   }
+  function showResult(){ st.view="result"; save(); show(); window.scrollTo(0,0); }
   function drawResult(){
-    var list=st.players.map(function(p,i){return {i:i,s:score(i)}}).sort(function(a,b){return b.s-a.s});
-    var top=list[0].s, winners=list.filter(function(x){return x.s===top});
-    var w;
-    if(st.players.length===1) w = top>=quiz.pass ? "You passed! "+top+"/"+quiz.questions : top+"/"+quiz.questions+". So close, try another one!";
-    else if(winners.length>1) w = "It's a tie! "+winners.map(function(x){return nm(x.i)}).join(" & ");
-    else w = nm(winners[0].i)+" wins!";
-    $("winner").textContent=w;
+    var solo = st.mode!=="family";
+    $("soloRes").classList.toggle("hidden",!solo); $("ranking").innerHTML="";
+    if(solo){ var sc=sScore(), ok=sc>=P;
+      $("trophy").textContent = ok?"🏆":"👏";
+      $("rscore").textContent = sc+" / "+N;
+      $("rpass").textContent = ok?"PASSED":"Pass mark: "+P; $("rpass").style.background = ok?"#17A34A":"#9CA3AF";
+      $("winner").textContent = ok?"Well done!":"Good try! Want another one?";
+      return; }
+    var list=st.players.map(function(p,i){return {i:i,s:fScore(i)}}).sort(function(a,b){return b.s-a.s});
+    var top=list[0].s, w=list.filter(function(x){return x.s===top});
+    $("trophy").textContent="🏆";
+    $("winner").textContent = w.length>1 ? "It's a tie! "+w.map(function(x){return nm(x.i)}).join(" & ") : nm(w[0].i)+" wins!";
     var h="", place=0, last=-1;
-    list.forEach(function(x,k){ if(x.s!==last){place=k+1; last=x.s;}
-      var pass=x.s>=quiz.pass;
+    list.forEach(function(x,k){ if(x.s!==last){place=k+1; last=x.s;} var ok=x.s>=P;
       h+='<div class="rank"><span class="n">'+place+'</span><span class="dot" style="background:'+COLORS[x.i]+'"></span><span class="nm">'+esc(nm(x.i))+'</span>'+
-         '<span class="badge '+(pass?"y":"no")+'">'+(pass?"PASSED":"not yet")+'</span><span class="s">'+x.s+'/'+quiz.questions+'</span></div>'; });
+         '<span class="badge '+(ok?"y":"no")+'">'+(ok?"PASSED":"not yet")+'</span><span class="s">'+x.s+'/'+N+'</span></div>'; });
     $("ranking").innerHTML=h;
   }
-  function show(res){ ["setup","sheet"].forEach(function(id){$(id).classList.toggle("hidden",res)}); $("result").classList.toggle("hidden",!res);
-    $("totals").classList.toggle("hidden",res); if(res) drawResult(); window.scrollTo(0,0); st.done=res; save(); }
-  function drawAll(){ drawPlayers(); drawHead(); drawRows(); drawTotals(); }
-  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
-
-  $("addp").onclick=function(){ if(st.players.length<MAX){ st.players.push({name:"",hits:[]}); save(); drawAll();
+  $("tofam").onclick=function(){ st.mode="family"; save(); show(); window.scrollTo(0,0); };
+  $("tosolo").onclick=function(){ st.mode="solo"; save(); show(); window.scrollTo(0,0); };
+  $("addp").onclick=function(){ if(st.players.length<MAX){ st.players.push({name:"",hits:[]}); save(); drawFamily();
     var ins=document.querySelectorAll(".prow input"); ins[ins.length-1].focus(); } };
-  $("finish").onclick=function(){ show(true); };
-  $("back").onclick=function(){ show(false); };
-  $("reset").onclick=function(){ st.players.forEach(function(p){p.hits=[]}); save(); drawAll(); show(false); };
-  drawAll(); show(!!st.done);
+  $("finish").onclick=showResult;
+  $("back").onclick=function(){ st.view="play"; save(); show(); };
+  $("reset").onclick=function(){ st.solo=[]; st.cur=1; st.players.forEach(function(p){p.hits=[]}); st.view="play"; save(); show(); window.scrollTo(0,0); };
+  show();
 })();
 </script>
 </body>
