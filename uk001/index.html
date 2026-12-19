@@ -111,9 +111,9 @@ footer a{color:#777}
       <li><b>2</b><span>The video shows the right answer.</span></li>
       <li><b>3</b><span>Tap here if you were right or wrong. We count your score.</span></li>
     </ol>
-    <p class="who">Play alone, or with family on one phone.</p>
-    <button class="btn main wide" id="goSolo">▶ Play alone</button>
-    <button class="btn add wide2" id="goFam">👨‍👩‍👧 Play with family<small>One phone keeps score for up to 6 players</small></button>
+    <p class="who">Who is keeping score?</p>
+    <button class="btn main wide wide2" id="goSolo">▶ Just me<small>Each person with a phone can tap this</small></button>
+    <button class="btn add wide2" id="goFam">📋 I keep score for everyone<small>One phone, up to 6 players, you tap for each of them</small></button>
   </section>
 
   <!-- SOLO -->
@@ -131,16 +131,16 @@ footer a{color:#777}
     <div class="dots" id="dots" aria-label="Your answers. Tap a number to change it."></div>
     <button class="linkbtn" id="sfinish">Finish and see my result</button>
     <hr style="border:none;border-top:1px solid #eee;margin:8px 0">
-    <button class="linkbtn" id="tofam">Playing with family? Switch to family score card</button>
+    <button class="linkbtn" id="tofam">Keeping score for others too? Switch to group score card</button>
   </section>
 
   <!-- FAMILY -->
   <section class="card hidden" id="setup">
-    <h2>Who's playing?</h2>
-    <p class="famhint">One phone for everyone. Type each name. After every answer, tap the box of everyone who got it right.</p>
+    <h2>You keep score for everyone</h2>
+    <p class="famhint">Type each player's name. After every answer in the video, tap the box of everyone who got it right. Scores are only on this phone.</p>
     <div class="players" id="players"></div>
     <button class="btn add" id="addp">+ Add player</button>
-    <button class="linkbtn" id="tosolo">Just me? Back to single player</button>
+    <button class="linkbtn" id="tosolo">Only you? Back to single player</button>
   </section>
   <section class="card hidden" id="sheet">
     <table><thead><tr id="headrow"></tr></thead><tbody id="rows"></tbody></table>
