@@ -57,7 +57,7 @@ tr.round td{padding-top:10px;font-size:13px;font-weight:800;text-transform:upper
 .rank{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#f7f7f7;margin-bottom:8px;text-align:left}
 .rank .n{font-weight:900;width:24px}
 .rank .nm{flex:1;font-weight:700;font-size:17px}
-.rank .s{font-weight:900;font-size:19px}
+.rank .s{font-weight:900;font-size:19px}.rank .s small{font-size:14px;color:#777;font-weight:700}
 .badge{white-space:nowrap;flex:none;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;color:#fff}
 .badge.y{background:var(--ok)}.badge.no{background:#9ca3af}
 .endbtns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
@@ -180,7 +180,7 @@ footer a{color:#777}
   document.title = quiz.title+" · SucabaQuiz Score Card";
   $("title").textContent = quiz.title;
   $("subtitle").textContent = quiz.subtitle || "";
-  $("passpill").textContent = N+" questions · "+P+" to pass";
+  $("passpill").textContent = N+" questions";
   $("nextq").href = quiz.next || "https://www.youtube.com/@SucabaQuiz/videos";
   $("subs").href = window.SQ_CHANNEL || "https://www.youtube.com/@SucabaQuiz?sub_confirmation=1";
 
@@ -188,6 +188,7 @@ footer a{color:#777}
   if(!st || !st.players) st={mode:"solo",view:"start",solo:[],cur:1,players:[{name:"",hits:[]},{name:"",hits:[]}]};
   function save(){ try{localStorage.setItem(store,JSON.stringify(st));}catch(e){} }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
+  function pct(x){ return Math.round(x*100/N); }
   function buzz(){ if(navigator.vibrate) try{navigator.vibrate(15);}catch(e){} }
   function roundAt(n){ var rs=quiz.rounds||[]; for(var k=rs.length-1;k>=0;k--) if(n>=rs[k][0]) return rs[k][1]; return null; }
   function roundStart(n){ var rs=quiz.rounds||[]; for(var k=0;k<rs.length;k++) if(rs[k][0]===n) return rs[k][1]; return null; }
@@ -201,7 +202,7 @@ footer a{color:#777}
     $("sqnum").innerHTML = cur+' <small>of '+N+'</small>';
     var sc=sScore(), an=sAnswered(), left=N-an, need=P-sc;
     $("sscore").textContent = "Score: "+sc+(an?" / "+an:"");
-    $("sneed").textContent = need<=0 ? "You've passed! Keep going." : (need>left ? "Pass mark is "+P+". Keep going for your best score!" : need+" more to pass");
+    $("sneed").textContent = an ? Math.round(sc*100/an)+"% correct so far" : "";
     var h=""; for(var n=1;n<=N;n++){ var v=st.solo[n];
       h+='<button class="d'+(v===true?" y":v===false?" n":"")+(n===cur?" cur":"")+'" data-n="'+n+'" aria-label="Question '+n+'">'+n+'</button>'; }
     $("dots").innerHTML=h;
@@ -268,20 +269,20 @@ footer a{color:#777}
   function drawResult(){
     var solo = st.mode!=="family";
     $("soloRes").classList.toggle("hidden",!solo); $("ranking").innerHTML="";
-    if(solo){ var sc=sScore(), ok=sc>=P;
-      $("trophy").textContent = ok?"🏆":"👏";
+    if(solo){ var sc=sScore();
+      $("trophy").textContent = "🎉";
       $("rscore").textContent = sc+" / "+N;
-      $("rpass").textContent = ok?"PASSED":"Pass mark: "+P; $("rpass").style.background = ok?"#17A34A":"#9CA3AF";
-      $("winner").textContent = ok?"Well done!":"Good try! Want another one?";
+      $("rpass").textContent = pct(sc)+"%"; $("rpass").style.background = "var(--accent)";
+      $("winner").textContent = "Well played! Thanks for playing.";
       return; }
     var list=st.players.map(function(p,i){return {i:i,s:fScore(i)}}).sort(function(a,b){return b.s-a.s});
     var top=list[0].s, w=list.filter(function(x){return x.s===top});
     $("trophy").textContent="🏆";
     $("winner").textContent = w.length>1 ? "It's a tie! "+w.map(function(x){return nm(x.i)}).join(" & ") : nm(w[0].i)+" wins!";
     var h="", place=0, last=-1;
-    list.forEach(function(x,k){ if(x.s!==last){place=k+1; last=x.s;} var ok=x.s>=P;
+    list.forEach(function(x,k){ if(x.s!==last){place=k+1; last=x.s;}
       h+='<div class="rank"><span class="n">'+place+'</span><span class="dot" style="background:'+COLORS[x.i]+'"></span><span class="nm">'+esc(nm(x.i))+'</span>'+
-         '<span class="badge '+(ok?"y":"no")+'">'+(ok?"PASSED":"not yet")+'</span><span class="s">'+x.s+'/'+N+'</span></div>'; });
+         '<span class="s">'+x.s+'/'+N+' <small>('+pct(x.s)+'%)</small></span></div>'; });
     $("ranking").innerHTML=h;
   }
   $("goSolo").onclick=function(){ st.mode="solo"; st.view="play"; save(); show(); window.scrollTo(0,0); };

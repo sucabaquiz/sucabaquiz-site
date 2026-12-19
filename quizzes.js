@@ -4,7 +4,7 @@
 window.SQ_QUIZZES = {
   uk001: {
     title: "UK Quiz 001",
-    subtitle: "Can You Pass a British Knowledge Test?",
+    subtitle: "How well do you know Britain?",
     questions: 25,
     pass: 20,
     theme: { main: "#5A3418", accent: "#C8611A", soft: "#F3E6CC" },
