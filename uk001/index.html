@@ -72,6 +72,7 @@ footer a{color:#777}
 .who{font-size:17px;font-weight:700;text-align:center;margin:4px 0 10px}
 .wide2{flex-direction:column;gap:2px}.wide2 small{font-size:14px;font-weight:600;opacity:.8}
 .wide{width:100%;font-size:20px;min-height:60px}
+.backbtn{display:block;background:#f1f1f1;border:none;border-radius:12px;font-size:16px;font-weight:700;color:#333;padding:10px 14px;min-height:44px;margin:0 0 12px;cursor:pointer;text-align:left}
 .solo{text-align:center}
 .lead{font-size:18px;font-weight:700;margin:2px 0 14px;color:var(--main)}
 .qnum{font-size:15px;font-weight:800;letter-spacing:.5px;color:var(--accent);text-transform:uppercase}
@@ -119,6 +120,7 @@ footer a{color:#777}
 
   <!-- SOLO -->
   <section class="card solo" id="solo">
+    <button class="backbtn" data-home="1">← Back to start</button>
     
     <div class="qnum" id="sqlabel">Question</div>
     <div class="qbig" id="sqnum">1 <small>of 25</small></div>
@@ -131,17 +133,15 @@ footer a{color:#777}
     <div class="need" id="sneed"></div>
     <div class="dots" id="dots" aria-label="Your answers. Tap a number to change it."></div>
     <button class="linkbtn" id="sfinish">Finish and see my result</button>
-    <hr style="border:none;border-top:1px solid #eee;margin:8px 0">
-    <button class="linkbtn" id="tofam">Keeping score for others too? Switch to group score card</button>
   </section>
 
   <!-- FAMILY -->
   <section class="card hidden" id="setup">
+    <button class="backbtn" data-home="1">← Back to start</button>
     <h2>You keep score for everyone</h2>
     <p class="famhint">Type each player's name. After every answer in the video, tap the box of everyone who got it right. Scores are only on this phone.</p>
     <div class="players" id="players"></div>
     <button class="btn add" id="addp">+ Add player</button>
-    <button class="linkbtn" id="tosolo">Only you? Back to single player</button>
   </section>
   <section class="card hidden" id="sheet">
     <table><thead><tr id="headrow"></tr></thead><tbody id="rows"></tbody></table>
@@ -286,8 +286,7 @@ footer a{color:#777}
   }
   $("goSolo").onclick=function(){ st.mode="solo"; st.view="play"; save(); show(); window.scrollTo(0,0); };
   $("goFam").onclick=function(){ st.mode="family"; st.view="play"; save(); show(); window.scrollTo(0,0); };
-  $("tofam").onclick=function(){ st.mode="family"; save(); show(); window.scrollTo(0,0); };
-  $("tosolo").onclick=function(){ st.mode="solo"; save(); show(); window.scrollTo(0,0); };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-home]"),function(b){ b.onclick=function(){ st.view="start"; save(); show(); window.scrollTo(0,0); }; });
   $("addp").onclick=function(){ if(st.players.length<MAX){ st.players.push({name:"",hits:[]}); save(); drawFamily();
     var ins=document.querySelectorAll(".prow input"); ins[ins.length-1].focus(); } };
   $("finish").onclick=showResult;
