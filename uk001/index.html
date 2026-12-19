@@ -68,6 +68,8 @@ footer a{color:#777}
 .steps{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:10px}
 .steps li{display:flex;gap:12px;align-items:center;font-size:17px;line-height:1.35}
 .steps b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.who{font-size:17px;font-weight:700;text-align:center;margin:4px 0 10px}
+.wide2{flex-direction:column;gap:2px}.wide2 small{font-size:14px;font-weight:600;opacity:.8}
 .wide{width:100%;font-size:20px;min-height:60px}
 .solo{text-align:center}
 .lead{font-size:18px;font-weight:700;margin:2px 0 14px;color:var(--main)}
@@ -109,8 +111,9 @@ footer a{color:#777}
       <li><b>2</b><span>The video shows the right answer.</span></li>
       <li><b>3</b><span>Tap here if you were right or wrong. We count your score.</span></li>
     </ol>
-    <button class="btn main wide" id="goSolo">▶ Start (just me)</button>
-    <button class="btn add" id="goFam">👨‍👩‍👧 Play with family (up to 6 players)</button>
+    <p class="who">Play alone, or with family on one phone.</p>
+    <button class="btn main wide" id="goSolo">▶ Play alone</button>
+    <button class="btn add wide2" id="goFam">👨‍👩‍👧 Play with family<small>One phone keeps score for up to 6 players</small></button>
   </section>
 
   <!-- SOLO -->
