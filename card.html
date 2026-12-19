@@ -64,6 +64,11 @@ tr.round td{padding-top:10px;font-size:13px;font-weight:800;text-transform:upper
 footer{text-align:center;font-size:13px;color:#777;padding:6px 0 16px}
 footer a{color:#777}
 
+.hw{font-size:22px;text-align:center;margin:0 0 12px}
+.steps{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:10px}
+.steps li{display:flex;gap:12px;align-items:center;font-size:17px;line-height:1.35}
+.steps b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.wide{width:100%;font-size:20px;min-height:60px}
 .solo{text-align:center}
 .lead{font-size:18px;font-weight:700;margin:2px 0 14px;color:var(--main)}
 .qnum{font-size:15px;font-weight:800;letter-spacing:.5px;color:var(--accent);text-transform:uppercase}
@@ -96,22 +101,34 @@ footer a{color:#777}
 </header>
 
 <main>
+  <!-- START -->
+  <section class="card start" id="start">
+    <h2 class="hw">How to play</h2>
+    <ol class="steps">
+      <li><b>1</b><span>Watch the quiz video and answer each question in your head.</span></li>
+      <li><b>2</b><span>The video shows the right answer.</span></li>
+      <li><b>3</b><span>Tap here if you were right or wrong. We count your score.</span></li>
+    </ol>
+    <button class="btn main wide" id="goSolo">▶ Start (just me)</button>
+    <button class="btn add" id="goFam">👨‍👩‍👧 Play with family (up to 6 players)</button>
+  </section>
+
   <!-- SOLO -->
   <section class="card solo" id="solo">
-    <p class="lead">Play along with the video. When the answer is shown, tap here.</p>
+    
     <div class="qnum" id="sqlabel">Question</div>
     <div class="qbig" id="sqnum">1 <small>of 25</small></div>
-    <div class="ask">Did you get it right?</div>
+    <div class="ask">When the video shows the answer:</div>
     <div class="two">
-      <button class="big yes" id="yes"><span>✓</span>Yes, right</button>
-      <button class="big nope" id="no"><span>✗</span>No, wrong</button>
+      <button class="big yes" id="yes"><span>✓</span>I was right</button>
+      <button class="big nope" id="no"><span>✗</span>I was wrong</button>
     </div>
     <div class="scoreline" id="sscore">Score: 0</div>
     <div class="need" id="sneed"></div>
     <div class="dots" id="dots" aria-label="Your answers. Tap a number to change it."></div>
     <button class="linkbtn" id="sfinish">Finish and see my result</button>
     <hr style="border:none;border-top:1px solid #eee;margin:8px 0">
-    <button class="btn add" id="tofam">👨‍👩‍👧 Playing with family? Add players</button>
+    <button class="linkbtn" id="tofam">Playing with family? Switch to family score card</button>
   </section>
 
   <!-- FAMILY -->
@@ -164,7 +181,7 @@ footer a{color:#777}
   $("subs").href = window.SQ_CHANNEL || "https://www.youtube.com/@SucabaQuiz?sub_confirmation=1";
 
   var st; try{ st = JSON.parse(localStorage.getItem(store)); }catch(e){}
-  if(!st || !st.players) st={mode:"solo",view:"play",solo:[],cur:1,players:[{name:"",hits:[]},{name:"",hits:[]}]};
+  if(!st || !st.players) st={mode:"solo",view:"start",solo:[],cur:1,players:[{name:"",hits:[]},{name:"",hits:[]}]};
   function save(){ try{localStorage.setItem(store,JSON.stringify(st));}catch(e){} }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
   function buzz(){ if(navigator.vibrate) try{navigator.vibrate(15);}catch(e){} }
@@ -233,7 +250,9 @@ footer a{color:#777}
 
   /* ---------- views ---------- */
   function show(){
-    var res = st.view==="result", fam = st.mode==="family";
+    var res = st.view==="result", fam = st.mode==="family", stv = st.view==="start";
+    $("start").classList.toggle("hidden", !stv);
+    if(stv){ ["solo","setup","sheet","totals","result"].forEach(function(id){$(id).classList.add("hidden")}); return; }
     $("solo").classList.toggle("hidden", res || fam);
     $("setup").classList.toggle("hidden", res || !fam);
     $("sheet").classList.toggle("hidden", res || !fam);
@@ -261,13 +280,15 @@ footer a{color:#777}
          '<span class="badge '+(ok?"y":"no")+'">'+(ok?"PASSED":"not yet")+'</span><span class="s">'+x.s+'/'+N+'</span></div>'; });
     $("ranking").innerHTML=h;
   }
+  $("goSolo").onclick=function(){ st.mode="solo"; st.view="play"; save(); show(); window.scrollTo(0,0); };
+  $("goFam").onclick=function(){ st.mode="family"; st.view="play"; save(); show(); window.scrollTo(0,0); };
   $("tofam").onclick=function(){ st.mode="family"; save(); show(); window.scrollTo(0,0); };
   $("tosolo").onclick=function(){ st.mode="solo"; save(); show(); window.scrollTo(0,0); };
   $("addp").onclick=function(){ if(st.players.length<MAX){ st.players.push({name:"",hits:[]}); save(); drawFamily();
     var ins=document.querySelectorAll(".prow input"); ins[ins.length-1].focus(); } };
   $("finish").onclick=showResult;
   $("back").onclick=function(){ st.view="play"; save(); show(); };
-  $("reset").onclick=function(){ st.solo=[]; st.cur=1; st.players.forEach(function(p){p.hits=[]}); st.view="play"; save(); show(); window.scrollTo(0,0); };
+  $("reset").onclick=function(){ st.solo=[]; st.cur=1; st.players.forEach(function(p){p.hits=[]}); st.view="start"; save(); show(); window.scrollTo(0,0); };
   show();
 })();
 </script>
