@@ -185,8 +185,11 @@ footer a{color:#777}
   $("subs").href = window.SQ_CHANNEL || "https://www.youtube.com/@SucabaQuiz?sub_confirmation=1";
 
   var st; try{ st = JSON.parse(localStorage.getItem(store)); }catch(e){}
+  // Shared cards: a game untouched for quiz.expires hours is over, keep only the players' names.
+  if(st && st.players && quiz.expires && !(Date.now()-(st.t||0) < quiz.expires*3600000)){
+    st.solo=[]; st.cur=1; st.view="start"; st.players.forEach(function(p){p.hits=[]}); }
   if(!st || !st.players) st={mode:"solo",view:"start",solo:[],cur:1,players:[{name:"",hits:[]},{name:"",hits:[]}]};
-  function save(){ try{localStorage.setItem(store,JSON.stringify(st));}catch(e){} }
+  function save(){ st.t=Date.now(); try{localStorage.setItem(store,JSON.stringify(st));}catch(e){} }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
   function pct(x){ return Math.round(x*100/N); }
   function buzz(){ if(navigator.vibrate) try{navigator.vibrate(15);}catch(e){} }
